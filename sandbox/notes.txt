@@ -1,0 +1,4 @@
+Team notes
+- Q3 launch is scheduled for the first week of October.
+- The on-call rotation changes every Monday.
+- Remember to rotate API keys quarterly.
