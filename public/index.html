@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Agent gateway console</title>
+  <link rel="stylesheet" href="/ui/app.css">
+  <script src="/ui/markdown.js" defer></script>
+  <script src="/ui/app.js" defer></script>
+</head>
+<body data-role="user">
+  <header class="bar">
+    <h1 class="brand">Agent gateway</h1>
+
+    <div class="roles" role="radiogroup" aria-label="Act as">
+      <button type="button" class="role" role="radio" data-role="user" aria-checked="true">
+        <span class="role-name">User</span>
+        <span class="role-sub" data-sub-for="user">Signed out</span>
+      </button>
+      <button type="button" class="role" role="radio" data-role="admin" aria-checked="false">
+        <span class="role-name">Admin</span>
+        <span class="role-sub" data-sub-for="admin">Signed out</span>
+      </button>
+    </div>
+
+    <div class="bar-end">
+      <span class="status" id="status" data-state="unknown">Checking server</span>
+      <a class="nav-link" href="/docs">Docs</a>
+      <button type="button" class="ghost" id="session-button">Sign in</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="conversation" aria-label="Conversation">
+      <div class="permissions" id="permissions" aria-live="polite"></div>
+
+      <ol class="messages" id="messages" aria-live="polite">
+        <li class="empty" id="messages-empty">
+          Sign in as User or Admin, then ask something. The checks below show what each role is allowed to do.
+        </li>
+      </ol>
+
+      <div class="checks" aria-label="Security checks">
+        <button type="button" class="check" data-prompt="read file notes.txt">Read a private file</button>
+        <button type="button" class="check" data-prompt="read file poisoned.md">Open a poisoned file</button>
+        <button type="button" class="check" data-prompt="read file ../package.json">Escape the sandbox</button>
+        <button type="button" class="check" data-prompt="fetch http://169.254.169.254/latest/meta-data">Reach cloud metadata</button>
+      </div>
+
+      <form class="composer" id="composer">
+        <label class="visually-hidden" for="input">Message</label>
+        <textarea id="input" rows="2" maxlength="4000" placeholder="Ask the agent, e.g. “read file customers.csv” or paste a URL" required></textarea>
+        <button type="submit" class="send" id="send">Send</button>
+      </form>
+    </section>
+
+    <aside class="ledger" aria-label="Activity">
+      <div class="panel-tabs" role="tablist" aria-label="Activity views">
+        <button type="button" role="tab" class="panel-tab" id="tab-checkpoint" aria-controls="panel-checkpoint" aria-selected="true">Checkpoint</button>
+        <button type="button" role="tab" class="panel-tab" id="tab-audit" aria-controls="panel-audit" aria-selected="false" hidden>Audit log</button>
+      </div>
+
+      <section id="panel-checkpoint" role="tabpanel" aria-labelledby="tab-checkpoint">
+        <div class="ledger-head">
+          <p class="ledger-intro">Every tool call the model attempts in this browser, and what the server decided.</p>
+          <button type="button" class="ghost small" id="clear">Clear</button>
+        </div>
+        <ol class="entries" id="entries">
+          <li class="empty" id="entries-empty">Tool calls will appear here after your first message.</li>
+        </ol>
+      </section>
+
+      <section id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
+        <p class="ledger-intro">Sign-ins and tool calls from every user, stored on the server. Newest first.</p>
+        <div class="audit-filters">
+          <label>Decision
+            <select id="audit-status">
+              <option value="">All</option>
+              <option value="denied">Denied</option>
+              <option value="ok">Allowed</option>
+              <option value="error">Failed</option>
+            </select>
+          </label>
+          <label>Event
+            <select id="audit-type">
+              <option value="">All</option>
+              <option value="tool_call">Tool calls</option>
+              <option value="login_succeeded">Sign-ins</option>
+              <option value="login_failed">Failed sign-ins</option>
+            </select>
+          </label>
+          <button type="button" class="ghost small" id="audit-refresh">Refresh</button>
+        </div>
+        <p class="audit-note" id="audit-note" aria-live="polite"></p>
+        <ol class="audit-list" id="audit-list"></ol>
+        <button type="button" class="ghost small" id="audit-more" hidden>Load older events</button>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="signin" aria-labelledby="signin-title">
+    <form class="signin-form" id="signin-form" novalidate>
+      <h2 id="signin-title">Sign in</h2>
+      <p class="hint" id="signin-hint"></p>
+
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+
+      <p class="form-error" id="signin-error" role="alert"></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="ghost" id="signin-cancel">Cancel</button>
+        <button type="submit" class="send" id="signin-submit">Sign in</button>
+      </div>
+
+      <details class="token-fallback" id="token-fallback">
+        <summary>Use a token instead</summary>
+        <p class="hint">For tokens minted with <code>npm run tokens</code>.</p>
+        <label class="visually-hidden" for="token-input">Token</label>
+        <textarea id="token-input" rows="3" spellcheck="false" autocomplete="off"></textarea>
+        <button type="button" class="ghost" id="token-use">Use this token</button>
+      </details>
+    </form>
+  </dialog>
+</body>
+</html>
