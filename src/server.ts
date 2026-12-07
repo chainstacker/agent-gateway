@@ -226,6 +226,20 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     },
   );
 
+  // The caller's own checkpoint history (tool-call decisions), read back from the audit store.
+  app.get<{ Querystring: { limit?: number } }>(
+    '/checkpoints',
+    {
+      onRequest: requireScope(Scopes.CHAT),
+      config: { rateLimit: userRateLimit },
+      schema: { querystring: { type: 'object', additionalProperties: false, properties: { limit: { type: 'integer', minimum: 1, maximum: 200, default: 100 } } } },
+    },
+    async (req) => {
+      const events = await audit.list({ actor: req.user!.sub, type: 'tool_call', limit: req.query.limit ?? 100 });
+      return { events };
+    },
+  );
+
   app.get('/metrics', async (req: FastifyRequest, reply: FastifyReply) => {
     if (config.METRICS_TOKEN) {
       const given = Buffer.from(req.headers.authorization ?? '');

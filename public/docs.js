@@ -186,6 +186,25 @@ document.documentElement.classList.add('js');
       ],
     },
     {
+      id: 'get-checkpoints',
+      group: 'Admin',
+      method: 'GET',
+      path: '/checkpoints',
+      title: 'List my checkpoints',
+      summary: 'Your own tool-call decisions, newest first, read from the database. The web console uses it to restore the Checkpoint panel after a reload.',
+      auth: { kind: 'bearer', scope: 'chat' },
+      rateLimit: '10 requests per minute per user (shared with /chat)',
+      query: [{ name: 'limit', type: 'integer', desc: '1–200. Default 100.', example: '50' }],
+      responses: [
+        {
+          status: 200,
+          desc: 'Tool-call events for the signed-in user.',
+          example: { events: [{ id: '1042', at: '2026-12-07T08:14:03.120Z', type: 'tool_call', actor: 'alice', requestId: '6f1c2a9e-…', tool: 'fetch_url', status: 'ok', target: 'example.com' }] },
+        },
+        { status: 401, desc: 'Missing or invalid token.', example: ERROR('unauthorized', 'Invalid or missing bearer token') },
+      ],
+    },
+    {
       id: 'get-healthz',
       group: 'Operations',
       method: 'GET',
@@ -585,7 +604,7 @@ document.documentElement.classList.add('js');
   const LEGACY = {
     'api-reference': 'api', 'api-overview': 'api/overview', 'api-auth': 'api/authentication', 'api-errors': 'api/errors',
     'rate-limits': 'api/rate-limits', 'ops-endpoints': 'api/get-healthz',
-    'post-auth-login': 'api/post-auth-login', 'get-auth-config': 'api/get-auth-config', 'post-chat': 'api/post-chat', 'get-admin-audit': 'api/get-admin-audit',
+    'post-auth-login': 'api/post-auth-login', 'get-auth-config': 'api/get-auth-config', 'post-chat': 'api/post-chat', 'get-admin-audit': 'api/get-admin-audit', 'get-checkpoints': 'api/get-checkpoints',
   };
 
   function showTab(tab) {
