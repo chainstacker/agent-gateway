@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1.7
+
 # ---- build: compile TypeScript and produce production-only node_modules ----
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
@@ -18,7 +20,9 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY package.json ./
 COPY sandbox ./sandbox
-COPY public ./public
+# 555 so directories stay traversable and files stay readable by uid 65532 even
+# when the host copy is mode 600.
+COPY --chmod=555 public ./public
 # Amazon RDS CA bundle, so the app can verify the database certificate (DB_SSL_MODE=verify-full).
 ADD --chmod=444 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /app/certs/rds-global-bundle.pem
 USER nonroot

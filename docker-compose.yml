@@ -30,11 +30,14 @@ services:
 
   redis:
     image: redis:7-alpine
+    # The image entrypoint chowns /data when started as root. cap_drop removes
+    # CAP_CHOWN, so that fails. Run as the image's redis user (999:1000) instead.
+    user: "999:1000"
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     # Not published to the host: only reachable on the compose network.
     read_only: true
     tmpfs:
-      - /data
+      - /data:uid=999,gid=1000,mode=770
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
