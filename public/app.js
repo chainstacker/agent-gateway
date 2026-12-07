@@ -141,9 +141,12 @@ function acceptToken(token) {
   if (info.exp !== null && info.exp * 1000 <= Date.now()) return 'That token has expired. Mint a new one with npm run tokens.';
   const mismatch = roleMismatch(state.role, info);
   if (mismatch) return mismatch;
+  // One role per browser: signing in as admin ends any regular user session.
+  if (state.role === 'admin' && session('user')) sessions.set('user', '');
   sessions.set(state.role, token);
   $('#signin').close();
   renderSession();
+  loadCheckpoints();
   return null;
 }
 
@@ -358,9 +361,9 @@ function addMessage({ from, role, text, kind, markdown = false, toolCalls, model
 // ---------- Checkpoint ledger ----------
 const STAMP_TEXT = { ok: 'Allowed', denied: 'Denied', error: 'Failed' };
 
-function addLedgerEntry({ role, requestId, toolCalls, stopReason }) {
+function addLedgerEntry({ role, requestId, toolCalls, stopReason, time: when = new Date() }) {
   $('#entries-empty')?.remove();
-  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const time = when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const head = el('div', { class: 'entry-head', dataset: { role }, title: `Request ID ${requestId}` }, [
     el('strong', { text: who(role) }),
     ` at ${time}`,
@@ -379,6 +382,32 @@ function addLedgerEntry({ role, requestId, toolCalls, stopReason }) {
       return el('li', { class: 'call', dataset: { status: call.status } }, children);
     }));
   $('#entries').prepend(el('li', { class: 'entry' }, [head, body]));
+}
+
+// Rebuilds the ledger from the database so it survives reloads and restarts.
+async function loadCheckpoints() {
+  const current = session(state.role);
+  if (!current) return;
+  try {
+    const res = await fetch('/checkpoints?limit=100', { headers: { authorization: `Bearer ${current.token}` }, credentials: 'omit', cache: 'no-store' });
+    if (!res.ok) return;
+    const { events } = await res.json();
+    const groups = new Map();
+    for (const e of [...events].reverse()) {
+      if (!groups.has(e.requestId)) groups.set(e.requestId, []);
+      groups.get(e.requestId).push(e);
+    }
+    if (groups.size === 0) return;
+    $('#entries').replaceChildren();
+    for (const [requestId, list] of groups) {
+      addLedgerEntry({
+        role: state.role,
+        requestId,
+        time: new Date(list[0].at),
+        toolCalls: list.map((e) => ({ name: e.tool, status: e.status, input: e.target ?? '', reason: e.reasonCode ? e.reasonCode.replace(/_/g, ' ') : '' })),
+      });
+    }
+  } catch { /* ledger stays as it is */ }
 }
 
 // ---------- Activity tabs ----------
@@ -579,5 +608,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   setRole('user');
   await checkServer();
+  loadCheckpoints();
   if (!session('user') && !session('admin')) openSignin();
 });

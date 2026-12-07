@@ -21,6 +21,7 @@ locals {
     { path = "/metrics", method = "get", params = [] },
     { path = "/auth/config", method = "get", params = [] },
     { path = "/admin/audit", method = "get", params = [] },
+    { path = "/checkpoints", method = "get", params = [] },
   ]
 
   body_routes = [
