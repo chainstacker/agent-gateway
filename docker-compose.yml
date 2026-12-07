@@ -5,11 +5,14 @@ services:
     env_file: .env
     environment:
       REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgres://agent_gateway:${POSTGRES_PASSWORD:?run npm run setup to create POSTGRES_PASSWORD in .env}@postgres:5432/agent_gateway
       NODE_ENV: production
     ports:
       - "8080:8080"
     depends_on:
       redis:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
     # Hardening: immutable root fs, no Linux capabilities, no privilege escalation.
     read_only: true
@@ -40,3 +43,23 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: agent_gateway
+      POSTGRES_DB: agent_gateway
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run npm run setup to create POSTGRES_PASSWORD in .env}
+    # Not published to the host: only the app can reach it on the compose network.
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent_gateway -d agent_gateway"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
