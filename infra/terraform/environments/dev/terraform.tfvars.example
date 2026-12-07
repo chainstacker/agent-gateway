@@ -1,0 +1,16 @@
+# Copy to terraform.tfvars (gitignored).
+project        = "agent-gateway"
+region         = "us-east-1"
+repository_url = "https://github.com/your-org/agent-gateway"
+
+# Required for the web console (the execute-api URL adds a /live path prefix).
+domain_name     = "agent-dev.example.com"
+route53_zone_id = "Z0123456789ABCDEFGHIJ"
+
+# JWT_PUBLIC_KEY from your dev .env. Public, not secret.
+jwt_public_key = "LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0K..."
+
+bedrock_model_id = "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
+alarm_email      = "dev-alerts@example.com"
+
+# app_environment = { RATE_LIMIT_MAX = "20" }
