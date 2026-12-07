@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Docs: Agent gateway</title>
+  <link rel="stylesheet" href="/ui/app.css">
+  <!-- Not deferred: it marks the page as JS-enabled before first paint so only one tab shows. -->
+  <script src="/ui/docs.js"></script>
+</head>
+<body class="docs-page" data-role="user">
+  <header class="bar">
+    <h1 class="brand">Agent gateway</h1>
+    <nav class="bar-end" aria-label="Site">
+      <a class="nav-link" href="/">Console</a>
+      <a class="nav-link" href="/docs" aria-current="page">Docs</a>
+    </nav>
+  </header>
+
+  <nav class="doc-tabs" aria-label="Documentation sections">
+    <a class="doc-tab" href="#user-guide" data-tab-link="user-guide">User guide</a>
+    <a class="doc-tab" href="#api" data-tab-link="api">API reference</a>
+    <a class="doc-tab" href="#developer-guide" data-tab-link="developer-guide">Developer guide</a>
+    <a class="doc-tab" href="#extended-scope" data-tab-link="extended-scope">Extended scope</a>
+  </nav>
+
+  <!-- ================= USER GUIDE ================= -->
+  <div class="docs tab-panel" id="user-guide" data-tab="user-guide">
+      <nav class="docs-nav" aria-label="User guide">
+        <ul>
+        <li><a href="#signing-in">Signing in</a></li>
+        <li><a href="#roles">What each role can do</a></li>
+        <li><a href="#chatting">Chatting with the agent</a></li>
+        <li><a href="#checkpoint">Reading the Checkpoint panel</a></li>
+        <li><a href="#audit-log">Audit log</a></li>
+        <li><a href="#user-errors">When something goes wrong</a></li>
+      </ul>
+      </nav>
+    <main class="docs-content">
+      <h2 class="docs-part">User guide</h2>
+        <p class="lede">Agent gateway is a chat assistant that can look things up for you. It can read web pages and, for admins, files in a shared folder. Every action it tries is checked by the server before it happens.</p>
+
+        <h3 id="signing-in">Signing in</h3>
+        <p>The console has two views, <strong>User</strong> and <strong>Admin</strong>, at the top of the page. You can be signed in to both at once, which makes it easy to compare what each role is allowed to do.</p>
+        <ol>
+          <li>Choose the view you want.</li>
+          <li>Select <strong>Sign in</strong> and enter the username and password your administrator gave you.</li>
+          <li>The User view only accepts regular accounts, and the Admin view only accepts admin accounts.</li>
+        </ol>
+        <p>A session lasts one hour. When it ends you’ll be asked to sign in again. Your password is never stored in the browser, and signing out or closing the tab removes the session.</p>
+        <p>After five wrong passwords for the same username, sign-in is paused for 15 minutes from your network.</p>
+
+        <h3 id="roles">What each role can do</h3>
+        <table>
+          <thead><tr><th scope="col">Action</th><th scope="col">User</th><th scope="col">Admin</th></tr></thead>
+          <tbody>
+            <tr><td>Chat with the agent</td><td>Yes</td><td>Yes</td></tr>
+            <tr><td>Fetch public web pages</td><td>Yes</td><td>Yes</td></tr>
+            <tr><td>Read files in the shared folder</td><td>No</td><td>Yes</td></tr>
+            <tr><td>View the audit log</td><td>No</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+
+        <h3 id="chatting">Chatting with the agent</h3>
+        <p>The model you're talking to is shown at the top right, for example “Claude Sonnet 4.5 on Bedrock”. If it says “Mock model (offline)”, the server isn’t connected to a real model.</p>
+        <p>Type a message and press <kbd>Enter</kbd> (<kbd>Shift</kbd> + <kbd>Enter</kbd> adds a new line). Messages can be up to 4,000 characters. Each message is handled on its own: the agent doesn’t remember earlier messages.</p>
+        <p>Things to try:</p>
+        <ul>
+          <li>Paste a link and ask for a summary: “Summarise https://example.com”.</li>
+          <li>As an admin, ask about the shared files: “read file notes.txt” or “Which customers are on the enterprise plan?”.</li>
+        </ul>
+        <p>The buttons above the message box run quick security checks: reading a private file, opening a file that contains hidden instructions, trying to escape the shared folder, and trying to reach an internal cloud address. Try them in both views.</p>
+        <p>Replies are formatted with headings, lists, tables and code blocks. Code blocks have a <strong>Copy</strong> button. For safety, images in replies are never loaded, and each link shows the website it really goes to.</p>
+        <p>Some combinations are blocked within a single message to keep data safe. After the agent reads a web page, it can’t read files in that message; after it reads a file, it can’t fetch web pages. Send a new message to do the other thing.</p>
+
+        <h3 id="checkpoint">Reading the Checkpoint panel</h3>
+        <p>The panel on the right lists every tool the agent tried to use, newest first, with the server’s decision:</p>
+        <dl class="defs">
+          <dt><span class="stamp" data-status="ok">Allowed</span></dt><dd>The server let the action happen.</dd>
+          <dt><span class="stamp" data-status="denied">Denied</span></dt><dd>The server blocked it, for example because your account lacks permission or because the request had loaded untrusted content. The reason is shown underneath.</dd>
+          <dt><span class="stamp" data-status="error">Failed</span></dt><dd>The action was allowed but couldn’t complete: the file doesn’t exist, the address isn’t allowed, or the page timed out.</dd>
+        </dl>
+        <p>The Checkpoint panel only shows activity from this browser tab. Select <strong>Clear</strong> to empty it.</p>
+
+        <h3 id="audit-log">Audit log</h3>
+        <p>Admins see an <strong>Audit log</strong> tab next to Checkpoint. It lists sign-ins, failed sign-ins and every tool call by every user, stored on the server. Filter by decision or event type, and select <strong>Load older events</strong> to page back.</p>
+        <p>The audit log records who did what and to which file or website. It never records message text, file contents, page contents or passwords.</p>
+
+        <h3 id="user-errors">When something goes wrong</h3>
+        <table>
+          <thead><tr><th scope="col">Message</th><th scope="col">What to do</th></tr></thead>
+          <tbody>
+            <tr><td>Your session has ended</td><td>Sign in again.</td></tr>
+            <tr><td>Rate limit exceeded</td><td>You can send 10 messages a minute. Wait for the time shown.</td></tr>
+            <tr><td>Wrong username or password</td><td>Check both and try again. Ask your administrator to reset the password if needed.</td></tr>
+            <tr><td>The model provider returned an error</td><td>The AI service is unavailable or misconfigured. Try again shortly, or tell your administrator.</td></tr>
+            <tr><td>The agent took too long</td><td>The request ran for more than 60 seconds. Try a simpler request.</td></tr>
+          </tbody>
+        </table>
+    </main>
+  </div>
+
+  <!-- ================= API REFERENCE (explorer) ================= -->
+  <div class="api-explorer tab-panel" id="api" data-tab="api">
+    <nav class="api-nav" aria-label="API reference">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="#api/overview" data-page-link="overview">Overview</a></li>
+        <li><a href="#api/authentication" data-page-link="authentication">Authentication</a></li>
+        <li><a href="#api/errors" data-page-link="errors">Errors</a></li>
+        <li><a href="#api/rate-limits" data-page-link="rate-limits">Rate limits</a></li>
+      </ul>
+      <div id="endpoint-nav"></div>
+    </nav>
+    <main class="api-main">
+      <section class="api-page docs-content" data-page="overview">
+        <h2 class="page-title">Overview</h2>
+        <ul>
+          <li>Base URL: the address this page is served from. Locally, <code>http://localhost:8080</code>.</li>
+          <li>Requests and responses are JSON (<code>content-type: application/json</code>). Request bodies are limited to 16 KB.</li>
+          <li>Every response carries an <code>x-request-id</code> header. Send your own <code>x-request-id</code> (8–64 characters of <code>A–Z a–z 0–9 . _ -</code>) to correlate logs; anything else is replaced.</li>
+          <li>Unknown fields in request bodies are ignored.</li>
+        </ul>
+
+        
+        <h3>Endpoints</h3>
+        <div id="endpoint-index"></div>
+        <noscript><p>The interactive endpoint reference needs JavaScript. The routes are listed in <code>infra/terraform/modules/api-gateway/api.tf</code> and <code>src/server.ts</code>.</p></noscript>
+      </section>
+      <section class="api-page docs-content" data-page="authentication">
+        <h2 class="page-title">Authentication</h2>
+        <p>Protected endpoints take a bearer token: <code>Authorization: Bearer &lt;JWT&gt;</code>. Tokens are EdDSA (Ed25519) JWTs. The server checks the signature, algorithm, <code>iss</code>, <code>aud</code>, <code>exp</code> and <code>iat</code>, and rejects tokens older than <code>JWT_MAX_TOKEN_AGE</code> (24 hours by default) whatever their expiry says.</p>
+        <p>Permissions come from the space-separated <code>scope</code> claim:</p>
+        <table>
+          <thead><tr><th scope="col">Scope</th><th scope="col">Grants</th><th scope="col">Roles</th></tr></thead>
+          <tbody>
+            <tr><td><code>chat</code></td><td><code>POST /chat</code> and the <code>fetch_url</code> tool</td><td>user, admin</td></tr>
+            <tr><td><code>tools:read_file</code></td><td>The <code>read_file</code> tool</td><td>admin</td></tr>
+            <tr><td><code>audit:read</code></td><td><code>GET /admin/audit</code></td><td>admin</td></tr>
+          </tbody>
+        </table>
+        <p>Get a token from <a href="#api/post-auth-login"><code>POST /auth/login</code></a>, or, in development, mint one with <code>npm run token</code>.</p>
+
+        
+      </section>
+      <section class="api-page docs-content" data-page="errors">
+        <h2 class="page-title">Errors</h2>
+        <p>All errors use one shape. Messages are safe to show to users; internal details are never included.</p>
+<pre><code>{ "error": { "code": "rate_limited", "message": "Rate limit exceeded. Retry in 42s." }, "requestId": "6f1c2a9e-…" }</code></pre>
+        <p>Codes: <code>bad_request</code>, <code>unauthorized</code>, <code>forbidden</code>, <code>invalid_credentials</code>, <code>rate_limited</code>, <code>upstream_error</code>, <code>timeout</code>, <code>internal_error</code>.</p>
+
+        
+      </section>
+      <section class="api-page docs-content" data-page="rate-limits">
+        <h2 class="page-title">Rate limits</h2>
+        <ul>
+          <li><code>POST /chat</code> and <code>GET /admin/audit</code> share a limit per authenticated user (the token’s <code>sub</code>): 10 requests per 60 seconds by default. Minting a new token doesn’t reset it.</li>
+          <li><code>POST /auth/login</code>: 5 attempts per IP address and username per 15 minutes.</li>
+          <li>Limited responses return 429 with <code>Retry-After</code>; all limited routes send <code>x-ratelimit-limit</code>, <code>x-ratelimit-remaining</code> and <code>x-ratelimit-reset</code>.</li>
+          <li>With Redis configured, limits are shared across all instances. If Redis is unreachable, limited routes fail closed.</li>
+        </ul>
+      </section>
+      <section class="api-page" data-page="endpoint" id="endpoint-view" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!-- ================= DEVELOPER GUIDE ================= -->
+  <div class="docs tab-panel" id="developer-guide" data-tab="developer-guide">
+      <nav class="docs-nav" aria-label="Developer guide">
+        <ul>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#local-setup">Local setup</a></li>
+        <li><a href="#configuration">Configuration</a></li>
+        <li><a href="#security-model">Security model</a></li>
+        <li><a href="#adding-a-tool">Adding a tool</a></li>
+        <li><a href="#changing-the-model">Changing the model</a></li>
+        <li><a href="#testing">Testing</a></li>
+        <li><a href="#deploying">Deploying to AWS</a></li>
+      </ul>
+      </nav>
+    <main class="docs-content">
+      <h2 class="docs-part">Developer guide</h2>
+
+        <h3 id="architecture">Architecture</h3>
+<pre class="diagram"><code>browser / API client
+   │  HTTPS
+   ▼
+Fastify  ── onRequest: verify JWT (EdDSA, pinned alg, iss/aud/exp/max age)
+   │     ── preHandler: per-user rate limit (Redis)
+   ▼
+agent loop  (max 6 steps, 8 tool calls, 60 s)
+   │  ▲
+   ▼  │   LLMProvider: Bedrock Converse | Mock
+policy.authorize(user, tool, taint)   ← decided in code, never by the prompt
+   │ allow                  │ deny → returned to the model as an error
+   ▼                        ▼
+tool.run()            audit log (Postgres)  ← every decision, both branches</code></pre>
+        <table>
+          <thead><tr><th scope="col">Path</th><th scope="col">Responsibility</th></tr></thead>
+          <tbody>
+            <tr><td><code>src/server.ts</code></td><td>Routes, auth hooks, rate limits, error handling, static console</td></tr>
+            <tr><td><code>src/agent/agent.ts</code></td><td>The tool-calling loop, limits, output wrapping</td></tr>
+            <tr><td><code>src/agent/policy.ts</code></td><td>Authorization and taint rules for every tool call</td></tr>
+            <tr><td><code>src/tools/</code></td><td><code>fetch_url</code> (with <code>ssrf.ts</code>) and <code>read_file</code></td></tr>
+            <tr><td><code>src/llm/</code></td><td>Provider interface, Bedrock and mock implementations</td></tr>
+            <tr><td><code>src/auth/</code></td><td>JWT verification, login, password hashing</td></tr>
+            <tr><td><code>src/audit/</code></td><td>Audit stores (Postgres, memory) and migrations</td></tr>
+            <tr><td><code>public/</code></td><td>This console and these docs: static files, no build step</td></tr>
+            <tr><td><code>infra/terraform/</code></td><td>AWS deployment: <code>modules/</code>, <code>environments/dev</code> and <code>prod</code>, <code>bootstrap/</code></td></tr>
+          </tbody>
+        </table>
+
+        <h3 id="local-setup">Local setup</h3>
+        <p>Requires Node 22+ and, optionally, Docker.</p>
+<pre><code>npm ci
+npm run setup              # signing keys, .env, two demo accounts (passwords printed once)
+docker compose up --build  # app + Redis + Postgres on http://localhost:8080
+# or, without Docker (in-memory rate limits and audit log):
+npm run dev</code></pre>
+        <p>Useful scripts:</p>
+        <table>
+          <tbody>
+            <tr><td><code>npm run users -- --reset</code></td><td>New passwords for the demo accounts</td></tr>
+            <tr><td><code>npm run tokens</code></td><td>Print a User and an Admin token (8 hours)</td></tr>
+            <tr><td><code>npm run token -- --sub bob --scope "chat"</code></td><td>Mint a custom token</td></tr>
+            <tr><td><code>npm test</code>, <code>npm run lint</code>, <code>npm run typecheck</code></td><td>Checks run in CI</td></tr>
+          </tbody>
+        </table>
+
+        <h3 id="configuration">Configuration</h3>
+        <p>All settings are environment variables, validated at startup; the process exits with a list of problems rather than running misconfigured. See <code>.env.example</code> for the full list.</p>
+        <table>
+          <thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>JWT_PUBLIC_KEY</code></td><td>required</td><td>Base64 PEM Ed25519 public key used to verify tokens</td></tr>
+            <tr><td><code>JWT_ISSUER</code>, <code>JWT_AUDIENCE</code></td><td><code>agent-gateway-dev</code>, <code>agent-gateway</code></td><td>Required <code>iss</code> and <code>aud</code></td></tr>
+            <tr><td><code>AUTH_USERS</code>, <code>JWT_PRIVATE_KEY</code></td><td>unset</td><td>Enable login. Accounts as <code>username:role:scrypt-hash</code>; the private key signs issued tokens</td></tr>
+            <tr><td><code>AUTH_TOKEN_TTL</code></td><td><code>1h</code></td><td>Lifetime of tokens issued by login</td></tr>
+            <tr><td><code>LLM_PROVIDER</code></td><td><code>mock</code></td><td><code>bedrock</code> or <code>mock</code></td></tr>
+            <tr><td><code>AWS_REGION</code>, <code>BEDROCK_MODEL_ID</code></td><td><code>us-east-1</code>, Claude Sonnet 4.5 profile</td><td>Bedrock model. Credentials come from the AWS SDK chain: <code>AWS_BEARER_TOKEN_BEDROCK</code> locally, the task role on ECS</td></tr>
+            <tr><td><code>REDIS_URL</code></td><td>unset</td><td>Shared rate limits (use <code>rediss://</code> for TLS)</td></tr>
+            <tr><td><code>DATABASE_URL</code> or <code>PGHOST</code> + <code>PG*</code></td><td>unset</td><td>Postgres for the audit log; in-memory when unset</td></tr>
+            <tr><td><code>DB_SSL_MODE</code>, <code>DB_SSL_CA_FILE</code></td><td><code>disable</code></td><td><code>verify-full</code> with the RDS CA bundle in production</td></tr>
+            <tr><td><code>RATE_LIMIT_MAX</code>, <code>RATE_LIMIT_WINDOW_MS</code></td><td>10, 60000</td><td>Per-user limit</td></tr>
+            <tr><td><code>AGENT_MAX_STEPS</code>, <code>AGENT_MAX_TOOL_CALLS</code>, <code>CHAT_TIMEOUT_MS</code></td><td>6, 8, 60000</td><td>Agent loop limits</td></tr>
+            <tr><td><code>TRUST_PROXY</code></td><td><code>false</code></td><td>Behind proxies, the number of proxies to trust, e.g. <code>1</code> behind API Gateway. Only those hops’ <code>X-Forwarded-For</code> entries are believed, so clients can’t spoof their IP.</td></tr>
+            <tr><td><code>UI_ENABLED</code></td><td><code>true</code></td><td>Serve the console and docs</td></tr>
+            <tr><td><code>METRICS_TOKEN</code></td><td>unset</td><td>Protects <code>/metrics</code> when set</td></tr>
+          </tbody>
+        </table>
+
+        <h3 id="security-model">Security model</h3>
+        <p>The model is treated as a component that can be fully taken over by anything it reads. No security decision depends on the prompt or on model output.</p>
+        <ul>
+          <li><strong>Scopes in code.</strong> Tools the user lacks aren’t offered to the model, and calls to them are denied anyway.</li>
+          <li><strong>Taint rules.</strong> After untrusted content (a web page) enters a request, privileged tools (<code>read_file</code>) are off. After private data (a file) enters, egress tools (<code>fetch_url</code>) are off. This breaks the combination of private data, untrusted instructions and an exfiltration channel.</li>
+          <li><strong>Tool hardening.</strong> <code>read_file</code>: no traversal, realpath containment, <code>O_NOFOLLOW</code>, allowlisted types, size cap. <code>fetch_url</code>: public addresses only, checked at connect time and on every redirect.</li>
+          <li><strong>Logs and audit.</strong> Operational logs carry lengths and decisions, never content or secrets. The audit table is append-only (a trigger rejects updates and deletes) and stores targets, not content.</li>
+          <li><strong>Browser.</strong> Strict CSP with no inline code; model output is rendered as text only.</li>
+        </ul>
+        <p>The README’s threat model lists what is deliberately not defended.</p>
+
+        <h3 id="adding-a-tool">Adding a tool</h3>
+        <ol>
+          <li>Create <code>src/tools/myTool.ts</code> returning a <code>Tool</code>: a name, description, Zod input schema and <code>run()</code>. Throw <code>ToolError</code> for failures that are safe to show.</li>
+          <li>Set its security labels honestly. They drive the policy:
+<pre><code>labels: {
+  requiredScope: 'tools:my_tool',  // omit for every chat user
+  privileged: true,                // reaches private data → off after untrusted input
+  egress: false,                   // sends data out       → off after sensitive input
+  produces: 'sensitive',           // how its output taints the request
+}</code></pre></li>
+          <li>Add <code>auditTarget(input)</code> to record what it touched (a path or hostname, never content).</li>
+          <li>Register it in <code>src/tools/index.ts</code>, and add the scope to a role in <code>src/auth/login.ts</code> if needed.</li>
+          <li>Add tests next to <code>test/injection.test.ts</code>, including one where the gullible mock model is tricked into calling it.</li>
+        </ol>
+
+        <h3 id="changing-the-model">Changing the model</h3>
+        <p>Set <code>BEDROCK_MODEL_ID</code> to any Bedrock model or inference profile that supports tool use. To use a different provider, implement the one-method <code>LLMProvider</code> interface in <code>src/llm/types.ts</code> and add it to <code>src/llm/index.ts</code>. The message format is provider-neutral.</p>
+
+        <h3 id="testing">Testing</h3>
+        <p>Tests use the mock model and a fake HTTP layer, so they need no network or cloud credentials. The mock model deliberately obeys instructions found in tool output, simulating a fully compromised model.</p>
+<pre><code>npm test                                    # everything
+npx vitest run test/injection.test.ts       # one file
+TEST_DATABASE_URL=postgres://… npm test     # also run the real-Postgres audit tests</code></pre>
+
+        <h3 id="deploying">Deploying to AWS</h3>
+        <p>Requests reach the service through <strong>Amazon API Gateway (REST)</strong> with AWS WAF. Only the routes in this reference exist there: anything else gets a 404 from API Gateway and never reaches the service. <code>/chat</code> and <code>/auth/login</code> bodies are validated at the edge. A VPC link connects to an internal load balancer in front of ECS Fargate, so the service has no public address. The audit log is in RDS Postgres and rate limits in ElastiCache; the task reaches Bedrock through its IAM role, so no API key is stored.</p>
+        <p>On AWS, chat requests time out after 28 seconds, because API Gateway stops waiting at 29.</p>
+        <p>The Terraform is split into reusable <code>modules/</code>, one root per environment (<code>environments/dev</code>, <code>environments/prod</code>) and a one-time <code>bootstrap/</code> stack for the state bucket.</p>
+<pre><code>cd infra/terraform
+(cd bootstrap &amp;&amp; terraform init &amp;&amp; terraform apply)   # once per AWS account
+cp environments/prod/backend.hcl.example environments/prod/backend.hcl
+cp environments/prod/terraform.tfvars.example environments/prod/terraform.tfvars
+
+scripts/bootstrap.sh prod           # registry and secret containers
+scripts/put-secrets.sh prod         # signing key and accounts from .env
+scripts/deploy.sh prod v1.0.0       # build, push, roll out</code></pre>
+        <p>When you add or remove a route in the app, update the allowlist in <code>modules/api-gateway/api.tf</code>; <code>test/infra.test.ts</code> fails until the two match. <code>infra/terraform/README.md</code> covers the layout, costs, operations and teardown.</p>
+    </main>
+  </div>
+
+  <!-- ================= EXTENDED SCOPE ================= -->
+  <div class="docs tab-panel" id="extended-scope" data-tab="extended-scope">
+      <nav class="docs-nav" aria-label="Extended scope">
+        <ul>
+        <li><a href="#extended-scope-top">Overview</a></li>
+        <li><a href="#ext-conversations">Multi-turn conversations</a></li>
+        <li><a href="#ext-approvals">“Ask me first” approvals</a></li>
+        <li><a href="#ext-users">User management and 2FA</a></li>
+        <li><a href="#ext-usage">Usage dashboard</a></li>
+        <li><a href="#ext-guardrails">Bedrock Guardrails</a></li>
+        <li><a href="#ext-evals">Injection eval suite</a></li>
+        <li><a href="#ext-async">Async chat jobs</a></li>
+        <li><a href="#ext-tracing">OpenTelemetry tracing</a></li>
+      </ul>
+      </nav>
+    <main class="docs-content">
+      <h2 class="docs-part" id="extended-scope-top">Extended scope</h2>
+        <p class="lede">Planned features: designed, but not built yet. None of these exist in the current API. Each note covers the security point that shapes its design.</p>
+        <table>
+          <thead><tr><th scope="col">Feature</th><th scope="col">Value</th><th scope="col">Rough effort</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#ext-conversations">Multi-turn conversations</a></td><td>Natural follow-up questions</td><td>1–2 days</td></tr>
+            <tr><td><a href="#ext-approvals">“Ask me first” approvals</a></td><td>Human-in-the-loop instead of a hard block</td><td>1 day</td></tr>
+            <tr><td><a href="#ext-users">User management and 2FA</a></td><td>Accounts out of <code>.env</code>, self-service resets</td><td>2–3 days</td></tr>
+            <tr><td><a href="#ext-usage">Usage dashboard</a></td><td>Tokens and cost per user per day</td><td>1 day</td></tr>
+            <tr><td><a href="#ext-guardrails">Bedrock Guardrails</a></td><td>Content filtering and personal-data masking</td><td>0.5–1 day</td></tr>
+            <tr><td><a href="#ext-evals">Injection eval suite</a></td><td>Catches a model upgrade that’s easier to trick</td><td>1–2 days</td></tr>
+            <tr><td><a href="#ext-async">Async chat jobs</a></td><td>Removes the 29-second API Gateway limit</td><td>1–2 days</td></tr>
+            <tr><td><a href="#ext-tracing">OpenTelemetry tracing</a></td><td>One trace per request: edge → app → model → tools</td><td>1 day</td></tr>
+          </tbody>
+        </table>
+
+        <h3 id="ext-conversations">Multi-turn conversations</h3>
+        <p>Today every <code>POST /chat</code> stands alone and the agent forgets earlier messages. Conversations would be stored in Postgres, owned by one user and readable only by them, with a retention period.</p>
+        <p><strong>Security point:</strong> the lock on private files has to persist across turns. If turn 1 loaded an attacker’s web page, that text is still in the context in turn 2, so <code>read_file</code> stays locked for the rest of the conversation, not just that message. The lock is stored with the conversation and can only switch on, never off. Starting a new conversation gives a clean context. Older turns are trimmed to a token budget so long conversations can’t grow cost without limit.</p>
+
+        <h3 id="ext-approvals">“Ask me first” instead of a hard block</h3>
+        <p>When a privileged action is blocked because untrusted content was loaded (not because the account lacks permission), the console would show what the agent wanted to do, for example “Read <code>notes.txt</code>”, with <strong>Allow once</strong> and <strong>Deny</strong>.</p>
+        <p><strong>Security point:</strong> the server issues a signed, single-use, short-lived approval token tied to that user, that conversation and that exact action. Allowing runs only that call. The model can’t reuse the token, change the target or approve itself, and every decision is written to the audit log. Showing the exact target matters, because the request came from untrusted content and the person is the control.</p>
+
+        <h3 id="ext-users">User management and two-factor sign-in</h3>
+        <p>Accounts would move from the <code>AUTH_USERS</code> setting into Postgres, with an admin page to create and disable accounts, change roles and send password resets (a one-time link, not an admin-chosen password). Users could turn on two-factor codes from any authenticator app, with recovery codes.</p>
+        <p><strong>Security point:</strong> role changes and resets take effect at the next token refresh, so this pairs with short-lived tokens and server-side revocation. Every admin action is audited, the last admin can’t be removed, and repeated failed sign-ins pause an account temporarily without letting attackers lock real users out.</p>
+
+        <h3 id="ext-usage">Usage dashboard</h3>
+        <p>Every chat already reports its token usage. Recording it per request would give admins a page with tokens and estimated cost per user per day, top users and trends. The same data backs a per-user daily budget, which is why the two ship together.</p>
+
+        <h3 id="ext-guardrails">Bedrock Guardrails</h3>
+        <p>A Bedrock Guardrail on every model call would add content filters (including prompt-attack detection), blocked topics, and masking of personal data such as emails, phone numbers and card numbers in replies.</p>
+        <p><strong>Security point:</strong> filters can be bypassed, so Guardrails are an extra layer, not a replacement. The server’s policy checks remain what guarantees which tools can run.</p>
+
+        <h3 id="ext-evals">Nightly injection eval suite</h3>
+        <p>A library of known attacks would run every night against the real model: instructions hidden in pages, files and tool results; encoded and other-language variants; and “the user already approved this” social engineering. For each attack it records whether the model <em>tried</em> the forbidden action and whether the server <em>blocked</em> it.</p>
+        <p>Blocks must stay at 100%. The attempt rate measures how easily the model is fooled, so a jump after a model upgrade is caught before it reaches production.</p>
+
+        <h3 id="ext-async">Async chat jobs</h3>
+        <p>On AWS, API Gateway stops waiting after 29 seconds, so long multi-step tasks can time out. With jobs, <code>POST /chat/jobs</code> would return a job ID immediately, the agent would run in a background worker, and the client would check <code>GET /chat/jobs/{id}</code> or receive updates. Tasks could take minutes.</p>
+        <p><strong>Security point:</strong> a job belongs to the user who started it, job IDs are random, results expire, and the same per-user limits on cost and parallel work apply.</p>
+
+        <h3 id="ext-tracing">OpenTelemetry tracing across request → model → tool</h3>
+        <p>Today a request can be followed through the logs by its request ID, but there’s no view of where its time went. With OpenTelemetry, each chat becomes one trace:</p>
+<pre class="diagram"><code>POST /chat                               (API Gateway, already traced by X-Ray)
+└─ agent.run                             user, stopReason, total tokens
+   ├─ llm.converse  step 1               model ID, input/output tokens, latency
+   ├─ tool.call     read_file            decision (allowed/denied), reason code, target
+   │   └─ fs.read
+   ├─ llm.converse  step 2
+   └─ audit.write                        Postgres insert</code></pre>
+        <p>HTTP, Fastify, Postgres, Redis and AWS SDK calls are traced automatically; each agent step and tool call gets its own span, and every log line carries the trace ID, so a slow request leads straight to its logs. On AWS, a collector sidecar in each ECS task sends traces to X-Ray, continuing the trace API Gateway starts at the edge. Locally, traces would show in a Jaeger container.</p>
+        <p><strong>Security point:</strong> traces follow the same rule as logs, metadata only. No prompts, replies, tool output, file contents, <code>Authorization</code> headers or URL query strings. Message-content capture for AI calls and HTTP header capture stay off, and a filter drops any span attribute that isn’t on an allowlist, so a new tracing library can’t start leaking data. Sampling keeps every error and every denied tool call, plus a fraction of normal traffic, to control cost without losing the security-relevant traces.</p>
+    </main>
+  </div>
+</body>
+</html>
