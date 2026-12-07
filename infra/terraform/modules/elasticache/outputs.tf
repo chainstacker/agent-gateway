@@ -1,0 +1,9 @@
+output "url" {
+  description = "rediss:// connection URL including the auth token."
+  value       = "rediss://:${random_password.auth.result}@${aws_elasticache_replication_group.this.primary_endpoint_address}:6379"
+  sensitive   = true
+}
+
+output "replication_group_id" {
+  value = aws_elasticache_replication_group.this.id
+}
