@@ -1,0 +1,7 @@
+# Copy to backend.hcl (gitignored), then: terraform init -backend-config=backend.hcl
+# The bucket comes from infra/terraform/bootstrap.
+bucket       = "agent-gateway-tfstate-123456789012"
+key          = "agent-gateway/dev/terraform.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true

@@ -43,6 +43,41 @@ jobs:
       - run: npm test
       - run: npm audit --omit=dev --audit-level=high
 
+  terraform:
+    name: Terraform (${{ matrix.stack }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [bootstrap, environments/dev, environments/prod]
+    defaults:
+      run:
+        working-directory: infra/terraform/${{ matrix.stack }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.10"
+      - run: terraform fmt -check -recursive
+        working-directory: infra/terraform
+      # Validates the stack and every module it calls, without touching any backend.
+      - run: terraform init -backend=false
+      - run: terraform validate
+
+  terraform-security:
+    name: Terraform security scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy misconfiguration scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: infra/terraform
+          trivyignores: infra/terraform/.trivyignore
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest

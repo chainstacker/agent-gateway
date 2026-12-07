@@ -1,0 +1,9 @@
+# Intentional findings, each with the reason. Revisit if the design changes.
+
+# App tasks egress to 0.0.0.0/0 on 80/443: fetch_url must reach the public web.
+# SSRF is blocked in application code (connect-time IP checks, redirect re-validation).
+AVD-AWS-0104
+
+# API Gateway methods have no API Gateway authorizer: authentication is a JWT verified
+# by the service on every protected route (and /auth/login, /healthz, /docs are public by design).
+AVD-AWS-0004
